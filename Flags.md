@@ -3,6 +3,6 @@ If you run the program from commandline or shortcut you can ovverride the defaul
 
 E.g.: `easyvlans.exe c:\config\easyvlans.xml`
 
-# Set very-verbose logging
+# Enable very-verbose logging
 You can set verbose logging by addign `v` flag as argument
 E.g.: `easyvlans.exe v`
