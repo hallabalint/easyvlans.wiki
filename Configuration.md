@@ -71,7 +71,7 @@ Inside the switch configuration, you must specify the SNMP version and connectio
 - `trap_version_strict`: Boolean - If true, the SNMP version used for traps must match the connection version.
 
 ### MIBs
-Inside the SNMP configuration, you need to specify the device MIBs. Usage and further information are available on the **MIBs** page. You can add multiple MIBs (e.g., one for setting VLANs and another for enabling persistent changes).
+Inside the SNMP configuration, you need to specify the device MIBs. Usage and further information are available on the [[MIBs]] page. You can add multiple MIBs (e.g., one for setting VLANs and another for enabling persistent changes).
 
 ### Polling
 **TODO:** (This section is incomplete and needs further clarification.)
