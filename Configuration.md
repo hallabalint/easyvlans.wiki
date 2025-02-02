@@ -1,40 +1,110 @@
-**Configuration file markdown**
-# Specify xml version (optional)
-In the first line, you can specify the xml version, like: `<?xml version="1.0" encoding="utf-8"?>`
+# Configuration File Markdown
 
-You must to follow the standard XML rules, the parser not correct the wrong syntax. 
-# Configuration
-## Root tag
-You need to write the configuration between `<easyvlnas>` and `</easyvlans>` tag
-## One instance
-You may have to allow only one running instance of the program with the `<one_instance>` tag.
-You can specify in the root tag. You can specify the instace with `id` attribute, and you can set the program to hide on startup with the `start_visible` attribute.
+## Specify XML Version (Optional)
+In the first line, you can specify the XML version, like: `<?xml version="1.0" encoding="utf-8"?>`.
 
-E.g `<one_instance id="network1" start_visible="true"/>`
+You must follow standard XML rules, as the parser does not correct incorrect syntax.
 
-## Remote >> snmp
+## Configuration
 
-The program has other, built in interfaces to control switches from one place. You can sepcify this interfaces between `<remotes>` and `</remotes>` 
+### Root Tag
+The configuration must be enclosed within the `<easyvlans>` and `</easyvlans>` tags.
 
-Now the only avaiable remote is the [[Snmp Agent]]. You can enable it with `<snmp />` tag.
+### One Instance
+You may allow only one running instance of the program using the `<one_instance>` tag. This tag should be placed inside the root tag. You can specify the instance using the `id` attribute and set the program to hide on startup with the `start_visible` attribute.
 
-The tag's attribute:
-- port
-- community_read
-- community_write
+Example:
+```xml
+<one_instance id="network1" start_visible="true"/>
+```
 
-E.g:
-`<remotes><snmp port="161" community_read="public" community_write="private"/></remotes>`
-## Vlans
-You can specify the avaiable Vlans between `<vlans>` and `</vlans>` tags.
-### Vlan
-To do this, you need to add `<vlan>` tags. The tags has 2 attribute, `id` and `name`.
+### Remote → SNMP
+The program has built-in interfaces to control switches from one place. You can specify these interfaces between the `<remotes>` and `</remotes>` tags.
 
-### Vlanset
-You can crate a group of vlans, called valnset. To create one, you need to create `<vlanset>` tag in the `<vlans>`. The vlanset has `id`, and  `vlans` attribute. At the `vlans` attribute you can add vlans, separated by `,` (coma)
+Currently, the only available remote is the **SNMP Agent**. You can enable it using the `<snmp />` tag.
 
-We will descirbe vlanset usage below in this documentation.
+#### Tag Attributes:
+- `port`
+- `community_read`
+- `community_write`
 
-Eg: `<vlans><vlan id="17" name="Events"/><vlan id="85" name="System"/><vlan id="9" name="MGMNT"/><vlanset id="color" vlans="85,9"/></vlans>`
+Example:
+```xml
+<remotes>
+    <snmp port="161" community_read="public" community_write="private"/>
+</remotes>
+```
+
+## VLANs
+You can specify the available VLANs between the `<vlans>` and `</vlans>` tags.
+
+### VLAN
+To do this, add `<vlan>` tags. The tags have two attributes: `id` and `name`.
+
+### VLAN Set
+You can create a group of VLANs, called a VLAN set. To do this, create a `<vlanset>` tag inside the `<vlans>` section. The `<vlanset>` tag has `id` and `vlans` attributes. In the `vlans` attribute, you can list VLANs, separated by a comma (`,`).
+
+We will describe VLAN set usage below in this documentation.
+
+Example:
+```xml
+<vlans>
+    <vlan id="17" name="Events"/>
+    <vlan id="85" name="System"/>
+    <vlan id="9" name="MGMNT"/>
+    <vlanset id="color" vlans="85,9"/>
+</vlans>
+```
 
 ## Switches
+You can add switches between the `<switches>` and `</switches>` tags. Each switch must be described using the `<switch>` tag. This tag has two attributes: `id` and `name`. The `id` is used for configuration references, and the `name` is displayed in the GUI.
+
+### Connection
+Inside the switch configuration, you must specify the SNMP version and connection details. Both SNMPv1 and SNMPv2 are supported. Use the `<snmpv1>` or `<snmpv2>` tag with the following attributes:
+
+#### Attributes:
+- `ip`: IP address of the switch
+- `port`: SNMP port of the switch
+- `community_string`: Community string with read-write permission
+- `trap_port` (optional): Port on the computer to receive traps from switches (each switch must have a unique port)
+- `trap_community_string`
+- `trap_version_strict`: Boolean - If true, the SNMP version used for traps must match the connection version.
+
+### MIBs
+Inside the SNMP configuration, you need to specify the device MIBs. Usage and further information are available on the **MIBs** page. You can add multiple MIBs (e.g., one for setting VLANs and another for enabling persistent changes).
+
+### Polling
+**TODO:** (This section is incomplete and needs further clarification.)
+
+## Ports
+After defining switches, you can add the `<ports>` tag to describe the ports managed by the program.
+
+### Page
+Inside the `<ports>` section, you can add a `<page>` tag. The `<page>` tag has only one attribute, `title`, which is displayed in the GUI. You can create subpages by nesting `<page>` tags inside one another.
+
+### Port
+You can define ports anywhere between the `<ports>` and `</ports>` tags. The GUI organizes ports as described in the configuration.
+
+#### Port Attributes:
+- `label`: Port name in GUI
+- `switch`: Refers to the switch by its `id`
+- `index`: Port index
+- `remote-index`: If using remotes, specifies an index to reference this port
+- `vlans`: By default, all configured VLANs are listed as options for all ports. To restrict available VLANs, use the `vlans` attribute and list VLAN numbers separated by commas (`,`). Alternatively, reference a VLAN set using `#` followed by the VLAN set ID.
+
+Example:
+```xml
+<ports>
+    <page title="Audition Hall">
+        <port label="UPLINK" switch="mghsw" index="1"/>
+        <port label="STUDIO" switch="mghsw" index="2" vlans="#color"/>
+        <port label="LB:3" switch="mghsw" index="3"/>
+        <page title="Patch Panel">
+            <port label="Crestron" switch="mghsw" index="24" remote-index="3"/>
+        </page>
+    </page>
+</ports>
+```
+
+This corrected version improves grammar, spelling, and clarity while maintaining the original meaning and intent.
+
